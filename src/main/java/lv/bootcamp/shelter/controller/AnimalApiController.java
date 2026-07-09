@@ -1,5 +1,9 @@
 package lv.bootcamp.shelter.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lv.bootcamp.shelter.dto.AnimalCreateRequest;
 import lv.bootcamp.shelter.dto.AnimalResponse;
@@ -16,6 +20,8 @@ import java.util.List;
  * REST controller for shelter animal endpoints.
  * Returns JSON — does not render HTML pages.
  */
+
+@Tag(name = "Animals", description = "Endpoints for browsing, adding, and adopting shelter animals")
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/animals")
@@ -23,13 +29,18 @@ public class AnimalApiController {
 
     private final AnimalService animalService;
 
+    @Operation(summary = "List all animals")
+    @ApiResponse(responseCode = "200", description = "Animals returned successfully")
     @GetMapping
     public List<AnimalResponse> findAll() {
         return animalService.findAll();
     }
 
+    @Operation(summary = "Get a single animal by ID")
+    @ApiResponse(responseCode = "200", description = "Animal found")
+    @ApiResponse(responseCode = "404", description = "No animal exists with that ID")
     @GetMapping("/{id}")
-    public ResponseEntity<AnimalResponse> findById(@PathVariable Long id) {
+    public ResponseEntity<AnimalResponse> findById(@Parameter(description = "ID of the animal to retrieve") @PathVariable Long id) {
         return animalService.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -41,6 +52,10 @@ public class AnimalApiController {
      * calling it repeatedly (e.g. with/without a token, or with a ROLE_USER token)
      * has no side effects, unlike {@code POST /api/animals}.
      */
+
+    @Operation(summary = "List adopted animals (admin only)")
+    @ApiResponse(responseCode = "200", description = "Adopted animals returned successfully")
+    @ApiResponse(responseCode = "403", description = "Caller does not have ADMIN role")
     @GetMapping("/adopted")
     public List<AnimalResponse> findAdopted() {
         return animalService.findAdopted();
@@ -49,6 +64,11 @@ public class AnimalApiController {
     /**
      * Creates a new animal. Restricted to ROLE_ADMIN — see SecurityConfig.
      */
+
+    @Operation(summary = "Create a new animal (admin only)")
+    @ApiResponse(responseCode = "201", description = "Animal created successfully")
+    @ApiResponse(responseCode = "400", description = "Validation failed on the request body")
+    @ApiResponse(responseCode = "403", description = "Caller does not have ADMIN role")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AnimalResponse create(@RequestBody @Valid AnimalCreateRequest request) {
@@ -59,8 +79,14 @@ public class AnimalApiController {
      * Adopts an animal as the currently logged-in user. Restricted to ROLE_USER
      * (not ROLE_ADMIN) — see SecurityConfig.
      */
+
+    @Operation(summary = "Adopt an animal as the logged-in user (user only)")
+    @ApiResponse(responseCode = "200", description = "Animal adopted successfully")
+    @ApiResponse(responseCode = "404", description = "No animal exists with that ID")
+    @ApiResponse(responseCode = "409", description = "Animal is already adopted")
+    @ApiResponse(responseCode = "403", description = "Caller does not have USER role")
     @PostMapping("/{id}/adopt")
-    public ResponseEntity<AnimalResponse> adopt(@PathVariable Long id, Authentication authentication) {
+    public ResponseEntity<AnimalResponse> adopt(@Parameter(description = "ID of the animal to adopt") @PathVariable Long id, Authentication authentication) {
         return animalService.adopt(id, authentication.getName())
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());

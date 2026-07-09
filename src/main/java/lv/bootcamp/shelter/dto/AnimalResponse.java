@@ -1,5 +1,6 @@
 package lv.bootcamp.shelter.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lv.bootcamp.shelter.model.AnimalStatus;
 import lv.bootcamp.shelter.model.AnimalType;
 
@@ -9,13 +10,13 @@ import lv.bootcamp.shelter.model.AnimalType;
  * everyone else just sees the plain {@code status}.
  */
 public record AnimalResponse(
-        Long id,
-        String name,
-        AnimalType type,
-        String breed,
-        Integer age,
-        String description,
-        AnimalStatus status,
-        String imageUrl,
-        String adoptionNote
+        @Schema(description = "Unique animal ID") Long id,
+        @Schema(description = "Animals name") String name,
+        @Schema(description = "Type of animal") AnimalType type,
+        @Schema(description = "Breed") String breed,
+        @Schema(description = "Age in years") Integer age,
+        @Schema(description = "Short description of personality") String description,
+        @Schema(description = "Current adoption status") AnimalStatus status,
+        @Schema(description = "URL or path to the animals photo") String imageUrl,
+        @Schema(description = "Adoption note, visible to admins only") String adoptionNote
 ) {}
